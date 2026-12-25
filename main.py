@@ -68,6 +68,7 @@ def solve_one(universe_size, subsets):
     order = sorted(range(universe_size), key=lambda e: len(containing[e]))
     ordered_bits = [1 << element for element in order]
     ordered_conflicts = [conflict[element] for element in order]
+    ordered_pairs = list(zip(order, ordered_bits))
 
     # Greedy upper bound.
     uncovered = full
@@ -155,12 +156,12 @@ def solve_one(universe_size, subsets):
 
         # Branch on the rarest uncovered element: every cover uses at
         # least one of the subsets containing it.
-        for element, bit in zip(order, ordered_bits):
+        for element, bit in ordered_pairs:
             if uncovered & bit:
                 break
         candidates = sorted(
-            ((packed_gains >> (8 * index)) & 255, index)
-            for index in containing[element]
+            [((packed_gains >> (8 * index)) & 255, index)
+             for index in containing[element]]
         )
         tried = []
         for gain, index in reversed(candidates):
